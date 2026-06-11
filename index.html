@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shukre Ilahi — Make a Pledge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#c9a84c; --gold-light:#f0d080; --gold-dim:#8a6a20;
+  --green:#2d8a1e; --green-light:#5abf3a;
+  --bg:#0a0800; --surface:rgba(255,255,255,0.04);
+  --border:rgba(201,168,76,0.2); --text:#f5f0e8; --text-muted:rgba(245,240,232,0.55);
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-script:'Great Vibes',cursive;
+  --font-body:'Inter',system-ui,sans-serif;
+  --radius:0.75rem; --radius-full:9999px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;font-family:var(--font-body);color:var(--text);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:2rem 1rem 4rem}
+
+/* Background */
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(45,138,30,0.12),transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(201,168,76,0.07),transparent 60%);z-index:0;pointer-events:none}
+.pattern{position:fixed;inset:0;z-index:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='rgba(201,168,76,0.04)' stroke-width='0.8'%3E%3Cpolygon points='30,2 58,15 58,45 30,58 2,45 2,15'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+
+.wrap{position:relative;z-index:1;width:100%;max-width:560px}
+
+/* Header */
+.hdr{text-align:center;margin-bottom:2rem}
+.hdr img{height:72px;margin:0 auto 1rem;filter:drop-shadow(0 0 16px rgba(201,168,76,0.4))}
+.hdr .script{font-family:var(--font-script);font-size:clamp(2rem,6vw,3rem);color:var(--gold-light);text-shadow:0 0 30px rgba(201,168,76,0.4);line-height:1}
+.hdr .event-name{font-family:var(--font-display);font-size:clamp(1rem,3vw,1.4rem);color:var(--gold);margin-top:0.5rem;font-style:italic}
+.hdr .tagline{font-size:0.75rem;color:var(--text-muted);letter-spacing:0.12em;text-transform:uppercase;margin-top:0.5rem}
+
+/* Gold divider */
+.divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),var(--gold),var(--gold-dim),transparent);opacity:0.4;margin:1.5rem 0}
+
+/* Card */
+.card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;backdrop-filter:blur(10px);box-shadow:0 8px 40px rgba(0,0,0,0.5)}
+
+/* Amount buttons */
+.amounts-label{font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem}
+.amounts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-bottom:0.5rem}
+.amt-btn{padding:0.6rem 0.5rem;border:1.5px solid var(--border);border-radius:0.5rem;background:transparent;color:var(--text-muted);font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:var(--font-body)}
+.amt-btn:hover{border-color:var(--gold);color:var(--gold)}
+.amt-btn.active{border-color:var(--gold-light);background:rgba(201,168,76,0.12);color:var(--gold-light);box-shadow:0 0 12px rgba(201,168,76,0.2)}
+
+/* Form fields */
+.field{margin-bottom:1.25rem}
+.field label{display:block;font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:0.4rem}
+.field input,.field textarea{width:100%;padding:0.75rem 1rem;background:rgba(255,255,255,0.05);border:1.5px solid var(--border);border-radius:0.5rem;color:var(--text);font-family:var(--font-body);font-size:0.95rem;outline:none;transition:border-color 0.2s}
+.field input:focus,.field textarea:focus{border-color:var(--gold)}
+.field input::placeholder,.field textarea::placeholder{color:rgba(245,240,232,0.25)}
+.field textarea{resize:vertical;min-height:80px}
+.field .custom-amount{margin-top:0.5rem}
+
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:480px){.row-2{grid-template-columns:1fr}}
+
+/* Submit */
+.btn-submit{width:100%;padding:1rem;background:linear-gradient(135deg,var(--green),#155c0d);color:#fff;border:none;border-radius:var(--radius-full);font-size:1rem;font-weight:700;cursor:pointer;letter-spacing:0.04em;transition:all 0.2s;box-shadow:0 4px 20px rgba(45,138,30,0.35);margin-top:0.5rem;font-family:var(--font-body)}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(45,138,30,0.45)}
+.btn-submit:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+
+/* Required star */
+.req{color:var(--gold);margin-left:2px}
+
+/* Success screen */
+#success-screen{display:none;text-align:center;padding:3rem 1.5rem}
+#success-screen .big-check{font-size:4rem;margin-bottom:1rem}
+#success-screen h2{font-family:var(--font-script);font-size:2.8rem;color:var(--gold-light);margin-bottom:0.75rem}
+#success-screen p{color:var(--text-muted);line-height:1.6;font-size:0.95rem}
+#success-screen .amount-confirmed{font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--green-light);margin:1rem 0;text-shadow:0 0 20px rgba(90,191,58,0.4)}
+
+/* Error */
+.form-error{color:#ff7070;font-size:0.8rem;margin-top:0.4rem}
+.submit-error{color:#ff7070;font-size:0.85rem;text-align:center;margin-top:0.75rem;min-height:1.2em}
+
+/* Loading spinner */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:0.5rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="pattern"></div>
+<div class="wrap">
+  <div class="hdr">
+    <img src="01-Shukre Ilahi logo Narrow Transparent.png" alt="Shukre Ilahi">
+    <div class="script">Make a Pledge</div>
+    <div class="event-name" id="hdr-event-name">Loading event...</div>
+    <div class="tagline">Nurturing Growth · Alleviating Poverty · Empowering Lives</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Pledge Form -->
+  <div id="form-screen">
+    <div class="card">
+      <form id="pledge-form" novalidate>
+
+        <!-- Amount selection -->
+        <div class="field">
+          <div class="amounts-label">Select Pledge Amount (CAD) <span class="req">*</span></div>
+          <div class="amounts-grid" id="amounts-grid"></div>
+          <input type="number" class="form-input custom-amount" id="custom-amount" placeholder="Or enter custom amount" min="1" style="width:100%;padding:0.75rem 1rem;background:rgba(255,255,255,0.05);border:1.5px solid rgba(201,168,76,0.2);border-radius:0.5rem;color:#f5f0e8;font-family:var(--font-body);font-size:0.95rem;outline:none;transition:border-color 0.2s;margin-top:0.5rem">
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Name -->
+        <div class="row-2">
+          <div class="field">
+            <label>First Name <span class="req">*</span></label>
+            <input type="text" id="f-first" placeholder="Aisha" required>
+          </div>
+          <div class="field">
+            <label>Last Name <span class="req">*</span></label>
+            <input type="text" id="f-last" placeholder="Khan" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Email Address <span class="req">*</span></label>
+          <input type="email" id="f-email" placeholder="aisha@example.com" required>
+        </div>
+
+        <div class="field">
+          <label>Phone Number</label>
+          <input type="tel" id="f-phone" placeholder="+1 (416) 555-0100">
+        </div>
+
+        <div class="field">
+          <label>Address</label>
+          <input type="text" id="f-address" placeholder="123 Main St, Toronto, ON">
+        </div>
+
+        <div class="field">
+          <label>Message (optional)</label>
+          <textarea id="f-message" placeholder="Share a message of encouragement..."></textarea>
+        </div>
+
+        <div class="submit-error" id="submit-error"></div>
+        <button type="submit" class="btn-submit" id="btn-submit">Pledge My Donation</button>
+      </form>
+    </div>
+    <p style="text-align:center;font-size:0.75rem;color:rgba(245,240,232,0.25);margin-top:1.5rem">shukreilahi.org</p>
+  </div>
+
+  <!-- Success Screen -->
+  <div id="success-screen">
+    <div class="big-check">🎉</div>
+    <h2>Thank You!</h2>
+    <div class="amount-confirmed" id="success-amount"></div>
+    <p id="success-msg">Your pledge has been recorded. Check your email for confirmation and payment details.</p>
+    <div class="divider" style="margin:2rem 0"></div>
+    <p style="color:rgba(245,240,232,0.35);font-size:0.8rem">shukreilahi.org</p>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCSt8NP3fbs3CCm0BfGfquKFa0UrdTu5T8",
+  authDomain: "si-fundraiser.firebaseapp.com",
+  databaseURL: "https://si-fundraiser-default-rtdb.firebaseio.com",
+  projectId: "si-fundraiser",
+  storageBucket: "si-fundraiser.firebasestorage.app",
+  messagingSenderId: "1089292860251",
+  appId: "1:1089292860251:web:9d03320075340f4e7d387e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// Load active event config
+let eventConfig = {
+  name: "Annual Fundraiser",
+  goal: 50000,
+  suggestedAmounts: [100, 250, 500, 1000, 2500],
+  paymentLink: "https://shukreilahi.org/#donate",
+  emailMessage: "Thank you for your generous pledge! To complete your donation, please use the payment link below."
+};
+
+let selectedAmount = null;
+
+onValue(ref(db, "activeEvent"), (snap) => {
+  if (snap.exists()) {
+    eventConfig = { ...eventConfig, ...snap.val() };
+  }
+  document.getElementById("hdr-event-name").textContent = eventConfig.name;
+  buildAmountButtons();
+});
+
+function buildAmountButtons() {
+  const grid = document.getElementById("amounts-grid");
+  grid.innerHTML = "";
+  (eventConfig.suggestedAmounts || [100,250,500,1000,2500]).forEach(amt => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "amt-btn";
+    btn.textContent = "$" + amt.toLocaleString("en-CA");
+    btn.dataset.amount = amt;
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".amt-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedAmount = amt;
+      document.getElementById("custom-amount").value = "";
+    });
+    grid.appendChild(btn);
+  });
+}
+
+document.getElementById("custom-amount").addEventListener("input", function() {
+  document.querySelectorAll(".amt-btn").forEach(b => b.classList.remove("active"));
+  selectedAmount = parseFloat(this.value) || null;
+});
+
+// Form submit
+document.getElementById("pledge-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById("submit-error");
+  errEl.textContent = "";
+
+  const customVal = parseFloat(document.getElementById("custom-amount").value);
+  if (customVal > 0) selectedAmount = customVal;
+
+  const first = document.getElementById("f-first").value.trim();
+  const last  = document.getElementById("f-last").value.trim();
+  const email = document.getElementById("f-email").value.trim();
+  const phone = document.getElementById("f-phone").value.trim();
+  const address = document.getElementById("f-address").value.trim();
+  const message = document.getElementById("f-message").value.trim();
+
+  if (!selectedAmount || selectedAmount <= 0) { errEl.textContent = "Please select or enter a pledge amount."; return; }
+  if (!first || !last) { errEl.textContent = "Please enter your full name."; return; }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = "Please enter a valid email address."; return; }
+
+  const btn = document.getElementById("btn-submit");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Processing...';
+
+  try {
+    // Save pledge to Firebase
+    const pledge = {
+      name: first + " " + last,
+      firstName: first,
+      lastName: last,
+      email, phone, address, message,
+      amount: selectedAmount,
+      eventName: eventConfig.name,
+      timestamp: Date.now()
+    };
+    await push(ref(db, "pledges"), pledge);
+
+    // Send confirmation email via EmailJS
+    await emailjs.send("service_l79gmz5", "template_4g6cx9y", {
+      to_name: first,
+      to_email: email,
+      event_name: eventConfig.name,
+      pledge_amount: "$" + selectedAmount.toLocaleString("en-CA"),
+      payment_link: eventConfig.paymentLink || "https://shukreilahi.org/#donate",
+      custom_message: eventConfig.emailMessage || "",
+      donor_name: first + " " + last,
+      reply_to: "events@shukreilahi.org"
+    });
+
+    // Show success
+    document.getElementById("form-screen").style.display = "none";
+    document.getElementById("success-screen").style.display = "block";
+    document.getElementById("success-amount").textContent = "$" + selectedAmount.toLocaleString("en-CA") + " CAD";
+
+  } catch(err) {
+    console.error(err);
+    errEl.textContent = "Something went wrong. Please try again.";
+    btn.disabled = false;
+    btn.innerHTML = "Pledge My Donation";
+  }
+});
+
+buildAmountButtons();
+</script>
+
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>emailjs.init("C9HCGQ5vnfLdlwVnh");</script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shukre Ilahi — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#2d8a1e;--green-l:#5abf3a;--gold:#c9a84c;--gold-l:#f0d080;--gold-dim:#8a6a20;
+  --bg:#f5f9f4;--surface:#fff;--surface-2:#eef5ec;--surface-3:#e3efe0;
+  --border:rgba(45,138,30,0.18);--text:#1a2e16;--muted:#4a7040;--faint:#8aac82;
+  --shadow:0 8px 32px rgba(0,0,0,0.08);
+  --font-display:"Playfair Display",Georgia,serif;--font:"Inter",system-ui,sans-serif;
+  --r:.5rem;--rf:9999px;--tr:180ms cubic-bezier(0.16,1,0.3,1)
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;font-family:var(--font);font-size:1rem;color:var(--text);background:var(--bg)}
+button{cursor:pointer;background:none;border:none;font:inherit;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+
+/* LOGIN */
+#login-page{display:flex;align-items:center;justify-content:center;min-height:100dvh;background:radial-gradient(ellipse at 50% 40%,rgba(45,138,30,.12) 0%,transparent 70%),var(--bg)}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:3rem 2.5rem;width:min(420px,92vw);text-align:center;box-shadow:var(--shadow)}
+.login-card img{width:80px;margin:0 auto 1.25rem}
+.login-card h2{font-family:var(--font-display);font-size:1.6rem;margin-bottom:.4rem}
+.login-card p{color:var(--muted);font-size:.875rem;margin-bottom:2rem}
+.inp{width:100%;padding:.75rem 1rem;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface-2);font-size:1rem;outline:none;transition:border-color var(--tr);margin-bottom:1rem}
+.inp:focus{border-color:var(--green)}
+.btn-green{width:100%;padding:.75rem 1.5rem;background:linear-gradient(135deg,var(--green),#155c0d);color:#fff;border-radius:var(--rf);font-size:.875rem;font-weight:600;letter-spacing:.04em;transition:all var(--tr);box-shadow:0 4px 16px rgba(45,138,30,.3)}
+.btn-green:hover{transform:translateY(-1px)}
+.login-err{color:#c0392b;font-size:.875rem;margin-top:.75rem;min-height:1.2em}
+
+/* MAIN APP */
+#app{display:none;flex-direction:column;min-height:100dvh}
+.top-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.top-bar-logo{display:flex;align-items:center;gap:.75rem}
+.top-bar-logo img{height:40px}
+.top-bar-logo h1{font-family:var(--font-display);font-size:1.25rem;line-height:1.1}
+.top-bar-logo span{font-size:.75rem;color:var(--muted)}
+.top-bar-actions{display:flex;gap:.75rem;align-items:center}
+.btn-sm{padding:.4rem 1rem;border-radius:var(--rf);font-size:.8rem;font-weight:600;transition:all var(--tr)}
+.btn-outline{border:1.5px solid var(--border);color:var(--muted)}
+.btn-outline:hover{border-color:var(--green);color:var(--green)}
+.btn-primary{background:var(--green);color:#fff;padding:.4rem 1.2rem}
+.btn-primary:hover{background:#155c0d}
+.btn-gold{background:var(--gold-dim);color:#fff}
+.btn-gold:hover{background:var(--gold)}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--surface);padding:0 2rem}
+.tab{padding:.75rem 1.5rem;font-size:.875rem;font-weight:500;color:var(--faint);border-bottom:2px solid transparent;transition:all var(--tr);cursor:pointer}
+.tab:hover{color:var(--muted)}
+.tab.active{color:var(--green);border-bottom-color:var(--green);font-weight:600}
+
+.tab-content{display:none;padding:2rem;max-width:1200px;margin:0 auto;width:100%}
+.tab-content.active{display:block}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.5rem}
+.card h2{font-family:var(--font-display);font-size:1.2rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+.badge{background:var(--green);color:#fff;border-radius:var(--rf);font-size:.7rem;font-weight:700;padding:2px 8px;font-family:var(--font)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+.field{display:flex;flex-direction:column;gap:.3rem;margin-bottom:1rem}
+.field label{font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea{padding:.625rem .875rem;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface-2);font-size:.9rem;outline:none;transition:border-color var(--tr)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green)}
+.field textarea{resize:vertical;min-height:80px}
+
+.stat-box{background:var(--surface-2);border-radius:.75rem;padding:1rem;text-align:center}
+.stat-box .val{font-family:var(--font-display);font-size:1.8rem;font-weight:700;color:var(--green);line-height:1}
+.stat-box .lbl{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:.25rem}
+
+/* Pledges table */
+.pledges-table{width:100%;border-collapse:collapse;font-size:.875rem}
+.pledges-table th{text-align:left;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:.5rem .75rem;border-bottom:2px solid var(--border)}
+.pledges-table td{padding:.625rem .75rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.pledges-table tr:hover td{background:var(--surface-2)}
+.pledges-table tr.new-row td{animation:rowIn .4s ease}
+@keyframes rowIn{from{background:rgba(45,138,30,.12)}to{background:transparent}}
+.tbl-wrap{max-height:55vh;overflow-y:auto;border-radius:.5rem;border:1px solid var(--border)}
+.tbl-wrap::-webkit-scrollbar{width:4px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* Amount tags */
+.tag-amt{display:inline-flex;align-items:center;gap:.25rem;background:var(--surface-2);border:1px solid var(--border);border-radius:.25rem;padding:.15rem .5rem;font-size:.8rem}
+.tag-amt .x{cursor:pointer;color:var(--faint);font-size:.9rem}
+.tag-amt .x:hover{color:#c0392b}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem}
+.add-tag-row{display:flex;gap:.5rem;align-items:center}
+.add-tag-inp{padding:.4rem .75rem;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface-2);font-size:.875rem;outline:none;width:140px;transition:border-color var(--tr)}
+.add-tag-inp:focus{border-color:var(--green)}
+.btn-add-tag{padding:.4rem .875rem;background:var(--green);color:#fff;border-radius:var(--r);font-size:.8rem;font-weight:600;transition:all var(--tr)}
+.btn-add-tag:hover{background:#155c0d}
+
+/* QR code box */
+.qr-wrap{text-align:center;padding:1.5rem}
+.qr-wrap img{margin:0 auto 1rem;border-radius:.5rem;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+.qr-url{font-size:.8rem;color:var(--muted);word-break:break-all;margin-bottom:1rem}
+.btn-dl-qr{padding:.5rem 1.5rem;background:var(--green);color:#fff;border-radius:var(--rf);font-size:.875rem;font-weight:600;transition:all var(--tr);display:inline-block;text-decoration:none}
+.btn-dl-qr:hover{background:#155c0d}
+
+/* Toast */
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:.625rem 1.5rem;border-radius:var(--rf);font-size:.875rem;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(45,138,30,.35)}
+
+/* Mini thermo */
+.mini-thermo-wrap{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0}
+.m-outer{width:40px;height:160px;background:var(--surface-2);border:2px solid var(--border);border-radius:20px;position:relative;overflow:hidden}
+.m-fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,var(--green),var(--green-l));border-radius:18px;transition:height .8s cubic-bezier(.34,1.56,.64,1)}
+.m-bulb{width:40px;height:40px;background:linear-gradient(135deg,var(--green-l),var(--green));border-radius:50%;border:2px solid var(--border)}
+.m-pct{font-family:var(--font-display);font-size:1.8rem;font-weight:700;color:var(--green);text-align:center}
+.m-sub{font-size:.75rem;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<div id="login-page">
+  <div class="login-card">
+    <img src="01-Shukre Ilahi logo Narrow Transparent.png" alt="Shukre Ilahi">
+    <h2>Admin Panel</h2>
+    <p>Enter the admin password to continue</p>
+    <input type="password" class="inp" id="pw-input" placeholder="Password" autocomplete="current-password">
+    <button class="btn-green" onclick="doLogin()">Enter</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="top-bar">
+    <div class="top-bar-logo">
+      <img src="01-Shukre Ilahi logo Narrow Transparent.png" alt="SI">
+      <div>
+        <h1>Shukre Ilahi</h1>
+        <span>Fundraiser Admin</span>
+      </div>
+    </div>
+    <div class="top-bar-actions">
+      <button class="btn-sm btn-gold" onclick="exportXLSX()">⬇ Export Excel</button>
+      <a href="display.html" target="_blank" class="btn-sm btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:.3rem">📺 Display</a>
+      <a href="index.html" target="_blank" class="btn-sm btn-outline" style="text-decoration:none">🔗 Pledge Form</a>
+      <button class="btn-sm btn-outline" onclick="doLogout()">Log Out</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</div>
+    <div class="tab" onclick="switchTab('event')">🎯 Event Setup</div>
+    <div class="tab" onclick="switchTab('pledges')">💚 Pledges</div>
+    <div class="tab" onclick="switchTab('qr')">📱 QR Code</div>
+    <div class="tab" onclick="switchTab('email')">✉️ Email Template</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="tab-content active" id="tab-dashboard">
+    <div class="grid-3" style="margin-bottom:1.5rem">
+      <div class="stat-box"><div class="val" id="dash-raised">$0</div><div class="lbl">Total Pledged</div></div>
+      <div class="stat-box"><div class="val" id="dash-goal">$0</div><div class="lbl">Goal</div></div>
+      <div class="stat-box"><div class="val" id="dash-pct">0%</div><div class="lbl">Complete</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>🌡 Live Progress</h2>
+        <div class="mini-thermo-wrap">
+          <div class="m-outer"><div class="m-fill" id="m-fill" style="height:0%"></div></div>
+          <div class="m-bulb"></div>
+        </div>
+        <div class="m-pct" id="m-pct">0%</div>
+        <div class="m-sub" id="m-sub">$0 of $0</div>
+      </div>
+      <div class="card">
+        <h2>📋 Recent Pledges <span class="badge" id="dash-count">0</span></h2>
+        <div id="recent-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENT SETUP -->
+  <div class="tab-content" id="tab-event">
+    <div class="card">
+      <h2>🎯 Event Configuration</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label>Event Name</label>
+          <input type="text" id="ev-name" placeholder="Annual Gala Dinner & Fundraiser">
+        </div>
+        <div class="field">
+          <label>Goal Amount (CAD)</label>
+          <input type="number" id="ev-goal" placeholder="50000" min="1">
+        </div>
+      </div>
+      <div class="field">
+        <label>Payment Link</label>
+        <input type="url" id="ev-paylink" value="https://shukreilahi.org/#donate">
+      </div>
+      <div class="field">
+        <label>Suggested Pledge Amounts (CAD)</label>
+        <div class="tags-wrap" id="amounts-tags"></div>
+        <div class="add-tag-row">
+          <input type="number" class="add-tag-inp" id="new-amt-inp" placeholder="e.g. 750" min="1">
+          <button class="btn-add-tag" onclick="addAmountTag()">+ Add</button>
+        </div>
+      </div>
+      <button class="btn-green" style="width:auto;padding:.625rem 2rem;border-radius:var(--rf)" onclick="saveEventConfig()">Save Event Settings</button>
+    </div>
+  </div>
+
+  <!-- PLEDGES -->
+  <div class="tab-content" id="tab-pledges">
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:1.25rem 1.5rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)">
+        <h2 style="margin:0">💚 All Pledges <span class="badge" id="pledges-count">0</span></h2>
+        <button class="btn-sm btn-gold" onclick="exportXLSX()">⬇ Export Excel</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="pledges-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Name</th><th>Amount</th><th>Email</th><th>Phone</th><th>Message</th><th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="pledges-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR CODE -->
+  <div class="tab-content" id="tab-qr">
+    <div class="card">
+      <h2>📱 QR Code for Pledge Form</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:1.5rem">Display this QR code at your event. Donors scan it to access the pledge form on their phones.</p>
+      <div class="qr-wrap">
+        <div id="qr-img-wrap"></div>
+        <div class="qr-url" id="qr-url-text"></div>
+        <a id="qr-download" class="btn-dl-qr" download="shukre-ilahi-pledge-qr.png">⬇ Download QR Code</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL TEMPLATE -->
+  <div class="tab-content" id="tab-email">
+    <div class="card">
+      <h2>✉️ Confirmation Email Settings</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:1.5rem">This message is included in the confirmation email sent to donors after they pledge.</p>
+      <div class="field">
+        <label>Email Message Body</label>
+        <textarea id="ev-emailmsg" rows="5" placeholder="Thank you for your generous pledge! To complete your donation, please use the payment link below."></textarea>
+      </div>
+      <div style="background:var(--surface-2);border-radius:.5rem;padding:1rem;margin-bottom:1.25rem;font-size:.8rem;color:var(--muted);line-height:1.6">
+        <strong>Available variables:</strong><br>
+        <code>{{to_name}}</code> — donor first name &nbsp;|&nbsp;
+        <code>{{event_name}}</code> — event name &nbsp;|&nbsp;
+        <code>{{pledge_amount}}</code> — amount pledged &nbsp;|&nbsp;
+        <code>{{payment_link}}</code> — payment URL
+      </div>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:1.25rem">
+        <strong>Note:</strong> Go to your <a href="https://dashboard.emailjs.com/admin/templates" target="_blank" style="color:var(--green)">EmailJS template</a> and paste this subject + body:
+        <br><br>
+        <strong>Subject:</strong> Thank you for your pledge — {{event_name}}<br>
+        <strong>Body:</strong> Dear {{to_name}}, {{custom_message}} Your pledge of {{pledge_amount}} has been recorded. Pay here: {{payment_link}}
+      </p>
+      <button class="btn-green" style="width:auto;padding:.625rem 2rem;border-radius:var(--rf)" onclick="saveEmailConfig()">Save Email Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase + SheetJS -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const ADMIN_PASSWORD = "1234";
+const PLEDGE_URL = "https://vibeforlife.github.io/si-fundraiser/";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCSt8NP3fbs3CCm0BfGfquKFa0UrdTu5T8",
+  authDomain: "si-fundraiser.firebaseapp.com",
+  databaseURL: "https://si-fundraiser-default-rtdb.firebaseio.com",
+  projectId: "si-fundraiser",
+  storageBucket: "si-fundraiser.firebasestorage.app",
+  messagingSenderId: "1089292860251",
+  appId: "1:1089292860251:web:9d03320075340f4e7d387e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ---- State ----
+let pledges = {};
+let eventConfig = {
+  name: "Annual Gala Dinner & Fundraiser",
+  goal: 50000,
+  suggestedAmounts: [100, 250, 500, 1000, 2500],
+  paymentLink: "https://shukreilahi.org/#donate",
+  emailMessage: "Thank you for your generous pledge! To complete your donation, please use the payment link below."
+};
+let suggestedAmounts = [...eventConfig.suggestedAmounts];
+
+// ---- Login ----
+window.doLogin = function() {
+  const v = document.getElementById("pw-input").value;
+  if (v === ADMIN_PASSWORD) {
+    document.getElementById("login-page").style.display = "none";
+    document.getElementById("app").style.display = "flex";
+    initApp();
+  } else {
+    document.getElementById("login-err").textContent = "Incorrect password.";
+  }
+};
+document.getElementById("pw-input").addEventListener("keydown", e => { if(e.key==="Enter") window.doLogin(); });
+
+window.doLogout = function() {
+  document.getElementById("app").style.display = "none";
+  document.getElementById("login-page").style.display = "flex";
+  document.getElementById("pw-input").value = "";
+};
+
+// ---- App init ----
+function initApp() {
+  // Listen for pledges
+  onValue(ref(db, "pledges"), snap => {
+    pledges = snap.exists() ? snap.val() : {};
+    updateDashboard();
+    renderPledgesTable();
+  });
+
+  // Listen for event config
+  onValue(ref(db, "activeEvent"), snap => {
+    if (snap.exists()) {
+      eventConfig = { ...eventConfig, ...snap.val() };
+      suggestedAmounts = eventConfig.suggestedAmounts || [100,250,500,1000,2500];
+    }
+    populateEventForm();
+    renderAmountTags();
+  });
+
+  // Generate QR code
+  generateQR();
+}
+
+// ---- Dashboard ----
+function updateDashboard() {
+  const arr = Object.values(pledges);
+  const total = arr.reduce((s,p) => s + (p.amount||0), 0);
+  const pct = eventConfig.goal ? Math.min(100, (total/eventConfig.goal)*100) : 0;
+
+  document.getElementById("dash-raised").textContent = fmt(total);
+  document.getElementById("dash-goal").textContent = fmt(eventConfig.goal);
+  document.getElementById("dash-pct").textContent = Math.round(pct) + "%";
+  document.getElementById("dash-count").textContent = arr.length;
+  document.getElementById("pledges-count").textContent = arr.length;
+  document.getElementById("m-fill").style.height = pct + "%";
+  document.getElementById("m-pct").textContent = Math.round(pct) + "%";
+  document.getElementById("m-sub").textContent = fmt(total) + " of " + fmt(eventConfig.goal);
+
+  // Recent pledges (last 5)
+  const sorted = arr.sort((a,b) => b.timestamp - a.timestamp).slice(0,5);
+  document.getElementById("recent-list").innerHTML = sorted.map(p => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem .75rem;background:var(--surface-2);border-radius:.375rem">
+      <span style="font-weight:500;font-size:.875rem">${esc(p.name)}</span>
+      <span style="font-weight:700;color:var(--green);font-size:.875rem">${fmt(p.amount)}</span>
+    </div>`).join("");
+}
+
+// ---- Pledges Table ----
+function renderPledgesTable() {
+  const arr = Object.values(pledges).sort((a,b) => b.timestamp - a.timestamp);
+  document.getElementById("pledges-tbody").innerHTML = arr.map((p,i) => `
+    <tr>
+      <td style="color:var(--faint);font-size:.8rem">${i+1}</td>
+      <td style="font-weight:500">${esc(p.name)}</td>
+      <td style="font-weight:700;color:var(--green)">${fmt(p.amount)}</td>
+      <td style="color:var(--muted);font-size:.8rem">${esc(p.email||"")}</td>
+      <td style="color:var(--muted);font-size:.8rem">${esc(p.phone||"")}</td>
+      <td style="color:var(--muted);font-size:.8rem;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(p.message||"")}">${esc(p.message||"—")}</td>
+      <td style="color:var(--faint);font-size:.75rem;white-space:nowrap">${new Date(p.timestamp).toLocaleString("en-CA",{dateStyle:"short",timeStyle:"short"})}</td>
+    </tr>`).join("");
+}
+
+// ---- Event Config ----
+function populateEventForm() {
+  document.getElementById("ev-name").value = eventConfig.name || "";
+  document.getElementById("ev-goal").value = eventConfig.goal || "";
+  document.getElementById("ev-paylink").value = eventConfig.paymentLink || "";
+  document.getElementById("ev-emailmsg").value = eventConfig.emailMessage || "";
+}
+
+window.saveEventConfig = async function() {
+  const name = document.getElementById("ev-name").value.trim() || "Annual Fundraiser";
+  const goal = parseFloat(document.getElementById("ev-goal").value) || 50000;
+  const paymentLink = document.getElementById("ev-paylink").value.trim();
+  const cfg = { name, goal, suggestedAmounts, paymentLink, emailMessage: eventConfig.emailMessage };
+  await set(ref(db, "activeEvent"), cfg);
+  eventConfig = cfg;
+  updateDashboard();
+  showToast("Event settings saved!");
+};
+
+window.saveEmailConfig = async function() {
+  eventConfig.emailMessage = document.getElementById("ev-emailmsg").value.trim();
+  await set(ref(db, "activeEvent"), eventConfig);
+  showToast("Email settings saved!");
+};
+
+// ---- Amount Tags ----
+function renderAmountTags() {
+  document.getElementById("amounts-tags").innerHTML = suggestedAmounts.map((a,i) => `
+    <span class="tag-amt">$${a.toLocaleString("en-CA")} <span class="x" onclick="removeAmt(${i})">×</span></span>`).join("");
+}
+
+window.addAmountTag = function() {
+  const v = parseFloat(document.getElementById("new-amt-inp").value);
+  if (!v || v <= 0) return;
+  if (!suggestedAmounts.includes(v)) {
+    suggestedAmounts.push(v);
+    suggestedAmounts.sort((a,b) => a-b);
+    renderAmountTags();
+  }
+  document.getElementById("new-amt-inp").value = "";
+};
+
+window.removeAmt = function(i) {
+  suggestedAmounts.splice(i, 1);
+  renderAmountTags();
+};
+
+// ---- QR Code ----
+function generateQR() {
+  const url = PLEDGE_URL;
+  const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}&bgcolor=ffffff&color=1a2e16&margin=10`;
+  document.getElementById("qr-img-wrap").innerHTML = `<img src="${qrApiUrl}" alt="QR Code" style="width:240px;height:240px;border-radius:.5rem;border:1px solid var(--border)">`;
+  document.getElementById("qr-url-text").textContent = url;
+  document.getElementById("qr-download").href = qrApiUrl;
+}
+
+// ---- Export XLSX ----
+window.exportXLSX = function() {
+  const arr = Object.values(pledges);
+  if (!arr.length) { showToast("No pledges to export."); return; }
+  if (typeof XLSX === "undefined") {
+    const s = document.createElement("script");
+    s.src = "https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js";
+    s.onload = doExport;
+    document.head.appendChild(s);
+  } else { doExport(); }
+  function doExport() {
+    const sorted = arr.sort((a,b) => b.amount - a.amount);
+    const rows = [
+      ["#","Name","Email","Phone","Address","Amount (CAD)","Message","Timestamp"],
+      ...sorted.map((p,i) => [i+1, p.name, p.email||"", p.phone||"", p.address||"", p.amount, p.message||"", new Date(p.timestamp).toLocaleString("en-CA")])
+    ];
+    rows.push([]);
+    rows.push(["","TOTAL PLEDGED", "", "", "", arr.reduce((s,p)=>s+p.amount,0), "", ""]);
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws["!cols"] = [{wch:4},{wch:25},{wch:28},{wch:16},{wch:30},{wch:14},{wch:30},{wch:20}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Pledges");
+    XLSX.writeFile(wb, `SI_pledges_${eventConfig.name.replace(/[^a-z0-9]/gi,"_")}.xlsx`);
+    showToast("Exported!");
+  }
+};
+
+// ---- Utils ----
+function fmt(n) { return "$" + Math.round(n||0).toLocaleString("en-CA"); }
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+window.switchTab = function(name) {
+  document.querySelectorAll(".tab").forEach((t,i) => {
+    const names = ["dashboard","event","pledges","qr","email"];
+    t.classList.toggle("active", names[i] === name);
+  });
+  document.querySelectorAll(".tab-content").forEach(c => {
+    c.classList.toggle("active", c.id === "tab-"+name);
+  });
+};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.opacity = "1";
+  setTimeout(() => t.style.opacity = "0", 2500);
+}
+</script>
+</body>
+</html>
